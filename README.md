@@ -8,5 +8,7 @@
 
 GitHub Actions 每天检查上游。有更新时提交到 `developing`，创建并合并面向 `main` 的 PR。同步 PR 和运行摘要包含当次冲突报告。手动修改也通过 `developing` 的 PR 提交。
 
+每月首次成功校验会更新报告里的月份，让长期稳定的规则集也有维护记录。
+
 `upstream` 是 [ACL4SSR 维护者和贡献者](https://github.com/ACL4SSR/ACL4SSR)发布的规则文件快照，适用 [CC BY-SA 4.0](upstream/LICENCE)。文件保留上游内容，快照来源提交记录在 [upstream/REVISION](upstream/REVISION)。
 Mihomo rule providers with ACL4SSR snapshots and explicit domain overrides
