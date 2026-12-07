@@ -3,3 +3,25 @@ DOMAIN,upos-hz-mirrorakam.akamaized.net
 # WeChat Moments video and thumbnails
 DOMAIN,wxsnsdy.wxs.qq.com
 DOMAIN,wxsnsdythumb.wxs.qq.com
+# QQ login, media, group services, and endpoints blocked by the upstream list
+DOMAIN,act.qq.com
+DOMAIN,ad.qun.qq.com
+DOMAIN,bugly.qq.com
+DOMAIN,c2cpicdw.qpic.cn
+DOMAIN,dldir1.qq.com
+DOMAIN,gchat.qpic.cn
+DOMAIN,im.qq.com
+DOMAIN,msfwifi.3g.qq.com
+DOMAIN,multimedia.nt.qq.com
+DOMAIN,multimedia.nt.qq.com.cn
+DOMAIN,pingma.qq.com
+DOMAIN,q.qlogo.cn
+DOMAIN,qun.qq.com
+DOMAIN,qzone.qq.com
+DOMAIN,qzonestyle.gtimg.cn
+DOMAIN,report.qq.com
+DOMAIN,ssl.ptlogin2.qq.com
+DOMAIN,thirdqq.qlogo.cn
+DOMAIN,vip.qq.com
+DOMAIN,www.weiyun.com
+DOMAIN,xui.ptlogin2.qq.com
