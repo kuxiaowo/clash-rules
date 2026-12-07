@@ -1,4 +1,5 @@
 import concurrent.futures
+import datetime
 import itertools
 import json
 import re
@@ -87,8 +88,12 @@ def write(path, data):
 
 
 def conflict_report(providers):
+    local_tz = datetime.timezone(datetime.timedelta(hours=8))
+    verified_month = datetime.datetime.now(local_tz).strftime("%Y-%m")
     rows = [
         "# ACL4SSR 规则冲突",
+        "",
+        f"最近一次例行校验月份为 {verified_month}。",
         "",
         "表格列出自定义规则和上游规则对同一域名给出不同分流结果的情况。",
         "订阅将自定义规则集放在所有上游规则集前面。",
@@ -112,7 +117,7 @@ def conflict_report(providers):
                         conflicts.append((host, local_policy, upstream_path, label(rule), upstream_policy))
                         break
     if not conflicts:
-        return "\n".join(rows[:5] + ["未发现显式域名规则冲突。", ""])
+        return "\n".join(rows[:7] + ["未发现显式域名规则冲突。", ""])
     for host, local_policy, path, upstream_rule, upstream_policy in sorted(set(conflicts)):
         url = f"https://github.com/{UPSTREAM}/blob/{BRANCH}/{path}"
         rows.append(f"| `{host}` | {local_policy} | [{Path(path).name}]({url}) | `{upstream_rule}` | {upstream_policy} |")
