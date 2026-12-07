@@ -1,0 +1,73 @@
+name: Sync ACL4SSR
+
+on:
+  schedule:
+    - cron: '17 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-acl4ssr
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+
+      - name: Sync, report, and publish through a PR
+        shell: bash
+        run: |
+          set -euo pipefail
+          subject='Sync ACL4SSR providers'
+          bot='41898282+github-actions[bot]@users.noreply.github.com'
+          existing=$(gh pr list --base main --head developing --state open --json number,author --jq '.[0]')
+          number=$(jq -r '.number // empty' <<< "$existing")
+          author=$(jq -r '.author.login // empty' <<< "$existing")
+          if [[ -n "$number" && "$author" != 'app/github-actions' &&
+                "$author" != 'github-actions[bot]' && "$author" != 'github-actions' ]]; then
+            cat SYNC_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+            echo "Sync deferred while a contributor PR is open on developing." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if git show-ref --verify --quiet refs/remotes/origin/developing &&
+             ! git merge-base --is-ancestor origin/developing origin/main; then
+            if [[ "$(git log -1 --format=%s origin/developing)" != "$subject" ||
+                  "$(git log -1 --format=%ae origin/developing)" != "$bot" ||
+                  "$(git rev-list --count origin/main..origin/developing)" != '1' ]]; then
+              cat SYNC_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+              echo "Sync deferred while developing contains unmerged contributor commits." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            git switch -C developing origin/developing
+          else
+            git switch -C developing origin/main
+            python3 sync_rules.py
+            git add upstream SYNC_REPORT.md
+            if git diff --cached --quiet; then
+              cat SYNC_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+              echo "ACL4SSR snapshots are already current." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            git config user.name 'github-actions[bot]'
+            git config user.email "$bot"
+            git commit -m "$subject"
+            git push origin HEAD:refs/heads/developing
+          fi
+
+          cat SYNC_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          if [[ -z "$number" ]]; then
+            number=$(gh pr create --base main --head developing --title "$subject" --body-file SYNC_REPORT.md)
+          fi
+          gh pr merge "$number" --merge --match-head-commit "$(git rev-parse HEAD)"

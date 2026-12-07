@@ -1,0 +1,5 @@
+# Bilibili Akamai CDN
+DOMAIN,upos-hz-mirrorakam.akamaized.net
+# WeChat Moments video and thumbnails
+DOMAIN,wxsnsdy.wxs.qq.com
+DOMAIN,wxsnsdythumb.wxs.qq.com
